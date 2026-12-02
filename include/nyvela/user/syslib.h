@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdbool.h>
+#include <stdarg.h>
 
 #define SYS_EXIT 0ULL
 #define SYS_WRITE 1ULL
@@ -186,6 +187,16 @@ static inline void *umemset(void *dst, uint8_t v, size_t n) {
   return d;
 }
 
+void* memset(void* dst, int v, size_t n) {
+  umemset(dst, v, n);
+  return dst;
+}
+
+void* memcpy(void* dst, const void* src, size_t n) {
+  umemcpy(dst, src, n);
+  return dst;
+}
+
 static inline size_t uitoa(int64_t val, char *buf, size_t cap) {
   if (cap == 0) return 0;
 
@@ -325,6 +336,53 @@ static inline void* realloc(void* ptr, uint64_t new_size) {
   free(ptr);
 
   return new_ptr;
+}
+
+void uprintf(const char *fmt, ...) {
+  va_list args;
+  va_start(args, fmt);
+  
+  char c;
+
+  while (c = *fmt++) {
+    if (c == '%') {
+      c = *fmt++;
+
+      switch (c) {
+        case 'd': {
+          char buf[24];
+          uint64_t len = uitoa(va_arg(args, int64_t), buf, 24);
+
+          sys_write(1, buf, len);
+
+          break;
+        }
+
+        case 'c': {
+          char c = va_arg(args, char);
+
+          sys_write(1, &c, 1);
+
+          break;
+        }
+
+        case 's': {
+          char *s = va_arg(args, char*);
+
+          uint64_t len = ustrlen(s);
+          sys_write(1, s, len);
+
+          break;
+        }
+      }
+
+      continue;
+    }
+
+    sys_write(1, &c, 1);
+  }
+
+  va_end(args);
 }
 
 #endif // NYV_SYSLIB_H

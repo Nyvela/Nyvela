@@ -195,7 +195,7 @@ $(IMAGE): $(BOOT) $(STAGE1) $(STAGE2) $(KERNEL)
 	@truncate -s $$(( ( $(KERNEL_LBA) + $(KERNEL_SECTORS) ) * 512 )) $@
 
 QEMU_DEVICES := \
-	-drive if=none,id=nvme0,file=/dev/null,format=raw \
+	-drive if=none,id=nvme0,file=nvme.img,format=raw \
 	-device nvme,drive=nvme0,serial=nyvela0
 
 run: $(IMAGE)
