@@ -338,7 +338,7 @@ static inline void* realloc(void* ptr, uint64_t new_size) {
   return new_ptr;
 }
 
-void uprintf(const char *fmt, ...) {
+static inline void uprintf(const char *fmt, ...) {
   va_list args;
   va_start(args, fmt);
   
@@ -383,6 +383,18 @@ void uprintf(const char *fmt, ...) {
   }
 
   va_end(args);
+}
+
+static inline int64_t uipc_request(uint64_t target, const void *query, uint64_t query_len, void *response, uint64_t response_size, uint64_t* sender_out) {
+  sys_ipc_send(target, query, query_len);
+
+  while (true) {
+    int64_t read = sys_ipc_poll(response, response_size, sender_out);
+
+    if (read >= response_size) {
+      return read;
+    }
+  }
 }
 
 #endif // NYV_SYSLIB_H
