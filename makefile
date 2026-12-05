@@ -44,8 +44,17 @@ ifndef NPCID_BIN_NAME
 $(error NPCID_BIN_NAME is not configured. (see nyvela.conf))
 endif
 
+ifndef NVFS_DIR
+$(error NVFS_DIR is not configured. (see nyvela.conf))
+endif
+
+ifndef NVFS_BIN_NAME
+$(error NVFS_BIN_NAME is not configured. (see nyvela.conf))
+endif
+
 INIT_BIN := $(INIT_DIR)/build/$(INIT_BIN_NAME).bin
 SHELL_BIN := $(SHELL_DIR)/build/$(SHELL_BIN_NAME).bin
+
 INIT_INPUTS := $(shell find $(INIT_DIR)/src $(INIT_DIR)/include -type f 2>/dev/null) \
                $(INIT_DIR)/makefile $(INIT_DIR)/linker.ld
 
@@ -56,6 +65,10 @@ NVMED_INPUTS := $(shell find $(NVMED_DIR)/src $(NVMED_DIR)/include -type f 2>/de
 NPCID_BIN := $(NPCID_DIR)/build/$(NPCID_BIN_NAME).bin
 NPCID_INPUTS := $(shell find $(NPCID_DIR)/src $(NPCID_DIR)/include -type f 2>/dev/null) \
                 $(NPCID_DIR)/makefile $(NPCID_DIR)/linker.ld
+
+NVFS_BIN := $(NVFS_DIR)/build/$(NVFS_BIN_NAME).bin
+NVFS_INPUTS := $(shell find $(NVFS_DIR)/src $(NVFS_DIR)/include -type f 2>/dev/null) \
+							 $(NVFS_DIR)/makefile $(NVFS_DIR)/linker.ld
 
 CC := gcc
 AS := nasm
@@ -106,6 +119,9 @@ SHELL_BLOB_O := $(BUILD)/user/blobs/shell_blob.o
 NVMED_BLOB_S := $(SRC_DIR)/user/blobs/nvmed_blob.s
 NVMED_BLOB_O := $(BUILD)/user/blobs/nvmed_blob.o
 
+NVFS_BLOB_S := $(SRC_DIR)/user/blobs/nvfs_blob.s
+NVFS_BLOB_O := $(BUILD)/user/blobs/nvfs_blob.o
+
 NPCID_BLOB_S := $(SRC_DIR)/user/blobs/npcid_blob.s
 NPCID_BLOB_O := $(BUILD)/user/blobs/npcid_blob.o
 
@@ -135,6 +151,9 @@ $(NVMED_BIN): $(NVMED_INPUTS)
 
 $(NPCID_BIN): $(NPCID_INPUTS)
 	@$(MAKE) -C $(NPCID_DIR)
+
+$(NVFS_BIN): $(NVFS_INPUTS)
+	@$(MAKE) -C $(NVFS_DIR)
 
 $(BOOT): $(BOOT_DIR)/boot.s
 	@mkdir -p $(dir $@)
@@ -179,6 +198,10 @@ $(INIT_BLOB_O): $(INIT_BLOB_S) $(INIT_BIN)
 $(NVMED_BLOB_O): $(NVMED_BLOB_S) $(NVMED_BIN)
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) -DNVMED_BIN=\"$(abspath $(NVMED_BIN))\" $< -o $@
+
+$(NVFS_BLOB_O): $(NVFS_BLOB_S) $(NVFS_BIN)
+	@mkdir -p $(dir $@)
+	$(AS) $(ASFLAGS) -DNVFS_BIN=\"$(abspath $(NVFS_BIN))\" $< -o $@
 
 $(NPCID_BLOB_O): $(NPCID_BLOB_S) $(NPCID_BIN)
 	@mkdir -p $(dir $@)

@@ -23,6 +23,7 @@ extern uint8_t hello_blob_end[], hello_blob_start[];
 extern uint8_t init_blob_end[], init_blob_start[];
 extern uint8_t nvmed_blob_end[], nvmed_blob_start[];
 extern uint8_t npcid_blob_end[], npcid_blob_start[];
+extern uint8_t nvfs_blob_end[], nvfs_blob_start[];
 
 static void kload_user_bin(char *path, uint8_t* blob_start, uint8_t* blob_end) {
   uint64_t bin_size = (uint64_t)(blob_end - blob_start);
@@ -54,6 +55,7 @@ static void kload_user_bins(void) {
   kload_user_bin("/bin/npcid", npcid_blob_start, npcid_blob_end);
   kload_user_bin("/bin/hello", hello_blob_start, hello_blob_end);
   kload_user_bin("/bin/init", init_blob_start, init_blob_end);
+  kload_user_bin("/bin/nvfs", nvfs_blob_start, nvfs_blob_end);
 
   static const char readme[] =
     "Welcome to Nyvela!\n"
