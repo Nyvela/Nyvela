@@ -391,7 +391,7 @@ static inline int64_t uipc_request(uint64_t target, const void *query, uint64_t 
   while (true) {
     int64_t read = sys_ipc_poll(response, response_size, sender_out);
 
-    if (read >= response_size) {
+    if (read == response_size) {
       return read;
     }
   }
